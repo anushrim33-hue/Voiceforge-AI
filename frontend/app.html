@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VoiceForge AI — Voice Cloning Studio</title>
+    <meta name="description" content="Clone a voice and generate speech with VoiceForge AI. Upload a voice sample, type your text, and create natural-sounding audio.">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/css/app.css">
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="app-nav">
+        <a href="/" class="nav-logo">
+            <div class="logo-icon">
+                <svg viewBox="0 0 32 32" fill="none">
+                    <circle cx="16" cy="16" r="14" stroke="url(#lg1)" stroke-width="2.5"/>
+                    <path d="M12 10v12l10-6-10-6z" fill="url(#lg1)"/>
+                    <defs><linearGradient id="lg1" x1="0" y1="0" x2="32" y2="32"><stop stop-color="#a855f7"/><stop offset="1" stop-color="#06b6d4"/></linearGradient></defs>
+                </svg>
+            </div>
+            <span>VoiceForge<span class="logo-accent">AI</span></span>
+        </a>
+        <div class="nav-status" id="modelStatus">
+            <span class="status-dot loading"></span>
+            <span class="status-text">Loading AI model...</span>
+        </div>
+    </nav>
+
+    <!-- Main App -->
+    <main class="app-main">
+        <!-- Stepper -->
+        <div class="stepper" id="stepper">
+            <div class="step-indicator active" data-step="1">
+                <div class="step-circle">1</div>
+                <span>Upload Voice</span>
+            </div>
+            <div class="step-line"></div>
+            <div class="step-indicator" data-step="2">
+                <div class="step-circle">2</div>
+                <span>Generate Speech</span>
+            </div>
+            <div class="step-line"></div>
+            <div class="step-indicator" data-step="3">
+                <div class="step-circle">3</div>
+                <span>Listen & Download</span>
+            </div>
+        </div>
+
+        <!-- Step 1: Upload / Record -->
+        <section class="app-section active" id="step1">
+            <div class="section-card">
+                <h2 class="card-title">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/>
+                        <path d="M19 10v2a7 7 0 0 1-14 0v-2"/>
+                        <line x1="12" y1="19" x2="12" y2="23"/>
+                        <line x1="8" y1="23" x2="16" y2="23"/>
+                    </svg>
+                    Upload or Record Voice Sample
+                </h2>
+                <p class="card-desc">Provide 10–30 seconds of clear speech. The AI will learn the voice characteristics.</p>
+
+                <!-- Tab Selector -->
+                <div class="tab-selector">
+                    <button class="tab active" data-tab="upload" id="tabUpload">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                            <polyline points="17 8 12 3 7 8"/>
+                            <line x1="12" y1="3" x2="12" y2="15"/>
+                        </svg>
+                        Upload File
+                    </button>
+                    <button class="tab" data-tab="record" id="tabRecord">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/>
+                            <path d="M19 10v2a7 7 0 0 1-14 0v-2"/>
+                        </svg>
+                        Record Voice
+                    </button>
+                </div>
+
+                <!-- Upload Panel -->
+                <div class="tab-panel active" id="panelUpload">
+                    <div class="drop-zone" id="dropZone">
+                        <div class="drop-icon">
+                            <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.5">
+                                <rect x="8" y="8" width="32" height="32" rx="6" stroke-opacity="0.3"/>
+                                <path d="M24 16v12m0-12l-5 5m5-5l5 5" stroke-width="2"/>
+                                <path d="M16 34h16" stroke-opacity="0.5"/>
+                            </svg>
+                        </div>
+                        <p class="drop-text">Drag & drop your audio file here</p>
+                        <p class="drop-hint">WAV, MP3, OGG, FLAC — max 50MB</p>
+                        <button class="btn btn-outline" id="browseBtn">Browse Files</button>
+                        <input type="file" id="fileInput" accept=".wav,.mp3,.ogg,.webm,.m4a,.flac" hidden>
+                    </div>
+                    <div class="file-info hidden" id="fileInfo">
+                        <div class="file-icon">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
+                                <path d="M15.54 8.46a5 5 0 0 1 0 7.07"/>
+                            </svg>
+                        </div>
+                        <div class="file-details">
+                            <span class="file-name" id="fileName">audio.wav</span>
+                            <span class="file-size" id="fileSize">0 KB</span>
+                        </div>
+                        <button class="btn-icon" id="removeFile" title="Remove file">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
+                            </svg>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Record Panel -->
+                <div class="tab-panel" id="panelRecord">
+                    <div class="recorder">
+                        <button class="record-btn" id="recordBtn">
+                            <div class="record-icon" id="recordIcon">
+                                <svg viewBox="0 0 24 24" fill="currentColor">
+                                    <circle cx="12" cy="12" r="8"/>
+                                </svg>
+                            </div>
+                            <div class="record-ring"></div>
+                        </button>
+                        <p class="record-status" id="recordStatus">Click to start recording</p>
+                        <div class="record-timer hidden" id="recordTimer">
+                            <span class="timer-dot"></span>
+                            <span id="timerText">00:00</span>
+                        </div>
+                        <canvas id="recordWaveform" class="record-waveform hidden"></canvas>
+                    </div>
+                </div>
+
+                <!-- Audio preview -->
+                <div class="audio-preview hidden" id="audioPreview">
+                    <h3>Voice Sample Preview</h3>
+                    <div class="waveform-player">
+                        <button class="play-btn" id="previewPlayBtn">
+                            <svg viewBox="0 0 24 24" fill="currentColor" id="previewPlayIcon">
+                                <polygon points="5 3 19 12 5 21 5 3"/>
+                            </svg>
+                        </button>
+                        <canvas id="previewWaveform" class="player-waveform"></canvas>
+                        <span class="player-time" id="previewTime">0:00</span>
+                    </div>
+                </div>
+
+                <button class="btn btn-primary btn-full" id="uploadBtn" disabled>
+                    <span>Upload & Continue</span>
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M5 12h14M12 5l7 7-7 7"/>
+                    </svg>
+                </button>
+            </div>
+        </section>
+
+        <!-- Step 2: Generate Speech -->
+        <section class="app-section" id="step2">
+            <div class="section-card">
+                <h2 class="card-title">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
+                    </svg>
+                    Generate Speech
+                </h2>
+                <p class="card-desc">Type the text you want spoken in the cloned voice.</p>
+
+                <div class="text-input-group">
+                    <textarea id="textInput" placeholder="Type or paste your text here... (max 5000 characters)" maxlength="5000" rows="5"></textarea>
+                    <div class="text-meta">
+                        <span id="charCount">0 / 5000</span>
+                        <div class="lang-select">
+                            <label for="langSelect">Language:</label>
+                            <select id="langSelect">
+                                <option value="en">English</option>
+                                <option value="es">Spanish</option>
+                                <option value="fr">French</option>
+                                <option value="de">German</option>
+                                <option value="it">Italian</option>
+                                <option value="pt">Portuguese</option>
+                                <option value="pl">Polish</option>
+                                <option value="tr">Turkish</option>
+                                <option value="ru">Russian</option>
+                                <option value="nl">Dutch</option>
+                                <option value="cs">Czech</option>
+                                <option value="ar">Arabic</option>
+                                <option value="zh-cn">Chinese</option>
+                                <option value="ja">Japanese</option>
+                                <option value="ko">Korean</option>
+                                <option value="hu">Hungarian</option>
+                                <option value="hi">Hindi</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+
+                <button class="btn btn-primary btn-full" id="generateBtn" disabled>
+                    <svg class="spinner hidden" id="generateSpinner" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <circle cx="12" cy="12" r="10" stroke-opacity="0.3"/>
+                        <path d="M12 2a10 10 0 0 1 10 10"/>
+                    </svg>
+                    <span id="generateText">Generate Speech</span>
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" id="generateArrow">
+                        <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
+                        <path d="M19.07 4.93a10 10 0 0 1 0 14.14"/>
+                        <path d="M15.54 8.46a5 5 0 0 1 0 7.07"/>
+                    </svg>
+                </button>
+
+                <div class="progress-bar hidden" id="progressBar">
+                    <div class="progress-fill" id="progressFill"></div>
+                    <span class="progress-text" id="progressText">Generating...</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- Step 3: Listen & Download -->
+        <section class="app-section" id="step3">
+            <div class="section-card">
+                <h2 class="card-title">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
+                        <path d="M19.07 4.93a10 10 0 0 1 0 14.14"/>
+                        <path d="M15.54 8.46a5 5 0 0 1 0 7.07"/>
+                    </svg>
+                    Listen & Download
+                </h2>
+                <p class="card-desc">Your cloned voice speech is ready! Play it back or download the audio file.</p>
+
+                <div class="result-player">
+                    <div class="result-waveform-wrap">
+                        <canvas id="resultWaveform" class="result-waveform"></canvas>
+                    </div>
+                    <div class="result-controls">
+                        <button class="play-btn play-btn-large" id="resultPlayBtn">
+                            <svg viewBox="0 0 24 24" fill="currentColor" id="resultPlayIcon">
+                                <polygon points="5 3 19 12 5 21 5 3"/>
+                            </svg>
+                        </button>
+                        <div class="result-time">
+                            <span id="resultCurrentTime">0:00</span>
+                            <span>/</span>
+                            <span id="resultDuration">0:00</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="result-actions">
+                    <button class="btn btn-primary" id="downloadBtn">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                            <polyline points="7 10 12 15 17 10"/>
+                            <line x1="12" y1="15" x2="12" y2="3"/>
+                        </svg>
+                        <span>Download WAV</span>
+                    </button>
+                    <button class="btn btn-secondary" id="newGenerationBtn">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <polyline points="1 4 1 10 7 10"/>
+                            <path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/>
+                        </svg>
+                        <span>Generate Another</span>
+                    </button>
+                    <button class="btn btn-secondary" id="startOverBtn">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/>
+                            <path d="M19 10v2a7 7 0 0 1-14 0v-2"/>
+                        </svg>
+                        <span>New Voice</span>
+                    </button>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Toast notification -->
+    <div class="toast-container" id="toastContainer"></div>
+
+    <script src="/js/app.js"></script>
+</body>
+</html>
